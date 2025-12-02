@@ -1,72 +1,373 @@
-# Jardineiro - Sistema de Monitoramento e Irrigação Automática
+# Garden Bot - Sistema de Monitoramento e Irrigação Inteligente
 
-![Badge](https://img.shields.io/badge/version-1.1.0-blue)
+![Badge](https://img.shields.io/badge/version-2.0.0-blue)
 ![Badge](https://img.shields.io/badge/license-MIT-green)
+![Badge](https://img.shields.io/badge/docker-ready-blue)
 
-Um sistema completo para monitorar a umidade do solo, temperatura e umidade do ar, com um sistema de irrigação automática e um dashboard web + aplicativo móvel para visualização dos dados e controle manual.
+Um sistema completo e moderno para monitorar a umidade do solo e temperatura, com sistema de irrigação controlável e dashboards em tempo real (Web e Mobile) com design minimalista.
 
-## Para o Entusiasta (Visão Geral)
+## 🌟 Visão Geral
 
-O projeto Jardineiro é um assistente que cuida das suas plantas. Ele não apenas mede a umidade da terra e do ar, mas também **liga uma bomba d'água automaticamente** quando a planta precisa.
+O **Garden Bot** é um assistente inteligente que cuida das suas plantas. Ele mede a umidade do solo e a temperatura ambiente, permitindo que você controle uma bomba d'água remotamente através de uma interface web elegante ou aplicativo móvel.
 
 ### Como Funciona?
 
-1.  **Sensores**: Medem a umidade do solo e a temperatura/umidade do ar.
-2.  **O Cérebro (Arduino)**: Lê os sensores e, se a umidade do solo estiver baixa, **aciona a bomba d'água sozinho**.
-3.  **Comunicação**: Envia todos os dados para um servidor no seu computador.
-4.  **Visualização**: Você pode ver tudo em tempo real em uma página da web ou em um aplicativo no seu celular.
-5.  **Controle Total**: Pelo app ou pela web, você pode **pausar o modo automático** para ligar ou desligar a bomba manualmente. Depois, pode reativar o modo automático com um único clique.
+1.  **Sensores**: Medem a umidade do solo e a temperatura do ambiente
+2.  **Arduino**: Lê os sensores e controla o relé da bomba d'água via comandos
+3.  **API (Node.js)**: Recebe dados do Arduino e transmite em tempo real via WebSocket
+4.  **Visualização**: Dashboards modernos e minimalistas em Web e Mobile
+5.  **Controle Total**: Controle manual da bomba através dos dashboards
+6.  **Docker Ready**: Deploy simplificado com Docker em qualquer máquina
 
 ---
 
-## Para o Desenvolvedor (Detalhes Técnicos)
+## 🏗️ Arquitetura
 
-Este projeto é uma aplicação full-stack IoT. A mudança mais recente foi a introdução de um **modo de irrigação automática** diretamente no microcontrolador, com a capacidade de ser controlado pela API.
+### Stack Tecnológico
 
-### Arquitetura
+- **Microcontrolador**: Arduino com comunicação serial
+- **Backend**: Node.js + Express + Socket.IO + SerialPort
+- **Frontend Web**: HTML5 + TailwindCSS + Socket.IO Client
+- **Mobile**: React Native + Expo + Socket.IO Client
+- **Containerização**: Docker + Docker Compose
 
-*   **Microcontrolador (`sketch_aug7a`)**: Agora inclui uma lógica de controle autônomo. Se a umidade do solo for menor que `UMIDADE_MINIMA` (configurável no sketch), ele ativa o relé. O modo automático é desativado temporariamente se um comando manual (`RELAY_ON`/`RELAY_OFF`) é recebido. Um novo comando `AUTO` reativa a lógica automática.
-*   **Backend (`api`)**: Foi adicionado um endpoint para reativar o modo automático do Arduino.
-*   **Frontend Web (`client`)**: Dashboard em Vue.js.
-*   **Frontend Móvel (Externo)**: App em React Native/Expo.
+### Fluxo de Dados
 
----
-
-## Instalação e Execução
-
-(As seções de Hardware, Backend e Frontend Web permanecem as mesmas)
-
----
-
-## 📱 Aplicativo Móvel (React Native + Expo)
-
-O aplicativo móvel permite não só visualizar os dados e controlar a bomba, mas também gerenciar o novo modo automático.
-
-### Passo a Passo da Conexão
-
-1.  **Inicie o Backend**: `cd api && npm start`
-2.  **Crie o Túnel com o Ngrok**: Em um novo terminal, `npx ngrok http 4000`. Copie a URL pública.
-3.  **Configure e Rode o App Expo**: Cole a URL do `ngrok` no código do `App.js` abaixo e inicie com `npx expo start`.
+```
+Arduino → Serial → API (Node.js) → Socket.IO → Web/Mobile Dashboards
+                     ↓
+                  Controle do Relé
+```
 
 ---
 
-### Detalhes da API
+## 🚀 Instalação e Execução
 
-O controle do relé e do modo automático foi atualizado.
+### Pré-requisitos
 
-**`POST /api/rele`**
+- Node.js 20+
+- Arduino conectado via USB
+- Docker (opcional, mas recomendado)
 
-Envia um comando manual para ligar ou desligar o relé. **Efeito colateral**: Desativa o modo automático no Arduino para que o comando manual seja respeitado.
+### Opção 1: Com Docker (Recomendado) 🐳
 
-*   **Corpo da Requisição (JSON)**: `{"estado": "ligar"}` ou `{"estado": "desligar"}`
+```bash
+# 1. Clone o repositório
+git clone https://github.com/marcos-macedo-dev/garden_bot.git
+cd garden_bot
 
-**`POST /api/rele/auto`**
+# 2. Configure a porta do Arduino (opcional)
+cp .env.example .env
+# Edite .env se necessário
 
-Reativa o modo de irrigação automática no Arduino.
+# 3. Inicie os containers
+docker-compose up -d
 
-*   **Corpo da Requisição**: Vazio.
-*   **Resposta de Sucesso (200 OK)**: `Comando para reativar o modo automático enviado com sucesso.`
+# 4. Acesse
+# Web: http://localhost:8080
+# API: http://localhost:4000
+```
 
-## Licença
+### Opção 2: Manual
 
-Este projeto está sob a licença MIT.
+#### Backend (API)
+
+```bash
+cd api
+npm install
+npm start
+# API rodando em http://localhost:4000
+```
+
+#### Frontend Web
+
+Abra o arquivo `index.html` no navegador ou sirva com um servidor HTTP:
+
+```bash
+# Na raiz do projeto
+python -m http.server 8080
+# Acesse: http://localhost:8080
+```
+
+#### App Mobile
+
+```bash
+cd app
+npm install
+npm start
+# Escaneie o QR code com Expo Go
+```
+
+**Importante**: Configure o `API_URL` no app apontando para o IP da sua máquina:
+
+```typescript
+// app/app/(tabs)/index.tsx
+const API_URL = 'http://<SEU_IP>:4000';
+```
+
+---
+
+## 🎨 Design
+
+O projeto possui um **design minimalista moderno** em preto e branco:
+
+- ✨ Tipografia extralight e clean
+- 🎯 Cards translúcidos com backdrop blur
+- 📱 Layout responsivo e grid moderno
+- 🔄 Dados em tempo real via WebSocket
+- ⚡ Animações suaves e micro-interações
+- 🌓 Otimizado para telas OLED
+
+---
+
+## 📡 API Endpoints
+
+### WebSocket Events
+
+**Cliente escuta:**
+- `dados-atualizados`: Recebe dados atualizados do Arduino
+  ```json
+  {
+    "solo": 45,
+    "temp": 25.5,
+    "bomba": "Bomba DESLIGADA (Manual)"
+  }
+  ```
+
+### HTTP Endpoints
+
+**`POST /controlar-bomba`**
+
+Controla o relé da bomba d'água.
+
+```json
+{
+  "acao": "ligar" // ou "desligar"
+}
+```
+
+**Resposta:**
+```json
+{
+  "status": "Comando ligar enviado"
+}
+```
+
+---
+
+## 🔧 Configuração do Arduino
+
+### Porta Serial
+
+O sistema detecta automaticamente várias portas:
+
+**Linux:**
+- `/dev/ttyUSB0-2` (Adaptadores USB-Serial)
+- `/dev/ttyACM0-1` (Arduino Uno, Mega)
+
+**Windows (via WSL2):**
+- `/dev/ttyS3-5` (COM3, COM4, COM5)
+
+### Descobrir a Porta
+
+**Linux:**
+```bash
+ls -l /dev/tty{USB,ACM}*
+```
+
+**Windows:**
+```powershell
+Get-WmiObject Win32_SerialPort | Select-Object Name,DeviceID
+```
+
+### Formato de Comunicação
+
+O Arduino deve enviar dados no formato:
+
+```
+Umidade do solo: 45%
+Temperatura: 25.5°C
+Bomba LIGADA (Manual)
+```
+
+E aceitar comandos:
+- `RELAY_ON\n` - Liga a bomba
+- `RELAY_OFF\n` - Desliga a bomba
+
+---
+
+## 🐳 Docker
+
+### Arquivos Docker
+
+- `api/Dockerfile` - Imagem da API
+- `docker-compose.yml` - Orquestração completa
+- `.env.example` - Template de configuração
+
+### Comandos Úteis
+
+```bash
+# Ver logs
+docker-compose logs -f api
+
+# Reiniciar
+docker-compose restart
+
+# Rebuild
+docker-compose up -d --build
+
+# Parar
+docker-compose down
+```
+
+### Troubleshooting
+
+**Arduino não conecta:**
+
+```bash
+# Ver portas disponíveis
+ls -l /dev/tty{USB,ACM}*
+
+# Dar permissão
+sudo chmod 666 /dev/ttyUSB0
+
+# Adicionar usuário ao grupo dialout
+sudo usermod -a -G dialout $USER
+```
+
+Veja mais detalhes em [README-DOCKER.md](README-DOCKER.md)
+
+---
+
+## 📱 App Mobile
+
+### Features
+
+- ✅ Dashboard em tempo real
+- ✅ Design minimalista idêntico ao web
+- ✅ Controle da bomba
+- ✅ Indicador de conexão
+- ✅ Sem bottom bar (tela única focada)
+- ✅ Animações suaves
+
+### Screenshots
+
+O app replica o mesmo design minimalista do web:
+- Header com título "Garden Bot" em extralight
+- Cards de sensores em grid
+- Controle com botões primário e outline
+- Status de conexão com badge animado
+
+---
+
+## 📂 Estrutura do Projeto
+
+```
+garden_bot/
+├── api/                    # Backend Node.js
+│   ├── index.js           # Servidor principal
+│   ├── package.json       # Dependências
+│   ├── Dockerfile         # Container da API
+│   └── .dockerignore      
+├── app/                    # App React Native
+│   ├── app/               # Screens e layouts
+│   │   └── (tabs)/
+│   │       └── index.tsx  # Tela principal
+│   ├── package.json
+│   └── ...
+├── arduino/               # Código do Arduino
+│   └── Arduino.ino
+├── index.html            # Dashboard Web
+├── docker-compose.yml    # Orquestração Docker
+├── .env.example          # Template de configuração
+├── README.md            # Este arquivo
+└── README-DOCKER.md     # Guia Docker detalhado
+```
+
+---
+
+## 🛠️ Desenvolvimento
+
+### Tecnologias Utilizadas
+
+**Backend:**
+- Express.js - Framework web
+- Socket.IO - WebSocket em tempo real
+- SerialPort - Comunicação com Arduino
+- CORS - Requisições cross-origin
+
+**Frontend Web:**
+- TailwindCSS - Framework CSS
+- Socket.IO Client - WebSocket cliente
+- Vanilla JavaScript
+
+**Mobile:**
+- React Native - Framework mobile
+- Expo - Toolchain e SDK
+- Socket.IO Client
+- TypeScript
+
+**DevOps:**
+- Docker - Containerização
+- Docker Compose - Orquestração
+- Nginx - Servidor web estático
+
+---
+
+## 🔐 Segurança
+
+⚠️ **Atenção**: Este projeto está configurado para desenvolvimento/uso local:
+
+- CORS configurado para aceitar todas as origens (`*`)
+- Sem autenticação implementada
+- Recomendado apenas para redes locais confiáveis
+
+Para produção, implemente:
+- Autenticação (JWT, OAuth)
+- HTTPS/WSS
+- Limite de origem no CORS
+- Rate limiting
+- Variáveis de ambiente seguras
+
+---
+
+## 🤝 Contribuindo
+
+Contribuições são bem-vindas! Sinta-se à vontade para:
+
+1. Fork o projeto
+2. Crie uma branch (`git checkout -b feature/NovaFeature`)
+3. Commit suas mudanças (`git commit -m 'Adiciona NovaFeature'`)
+4. Push para a branch (`git push origin feature/NovaFeature`)
+5. Abra um Pull Request
+
+---
+
+## 📄 Licença
+
+Este projeto está sob a licença MIT. Veja o arquivo LICENSE para mais detalhes.
+
+---
+
+## 📞 Contato
+
+**Marcos Macedo**
+- GitHub: [@marcos-macedo-dev](https://github.com/marcos-macedo-dev)
+
+---
+
+## 🎯 Roadmap
+
+- [ ] Implementar modo automático no Arduino
+- [ ] Adicionar mais sensores (luminosidade, pH)
+- [ ] Sistema de alertas (notificações push)
+- [ ] Histórico de dados com banco de dados
+- [ ] Gráficos de tendências
+- [ ] PWA (Progressive Web App)
+- [ ] Suporte a múltiplas plantas
+- [ ] API REST completa
+- [ ] Dashboard de administração
+
+---
+
+**Feito com ❤️ para plantas felizes** 🌱
