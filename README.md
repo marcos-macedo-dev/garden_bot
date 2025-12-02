@@ -64,7 +64,7 @@ cp .env.example .env
 docker-compose up -d
 
 # 4. Acesse
-# Web: http://localhost:8080
+# Web: http://localhost:3000
 # API: http://localhost:4000
 ```
 
@@ -85,8 +85,8 @@ Abra o arquivo `index.html` no navegador ou sirva com um servidor HTTP:
 
 ```bash
 # Na raiz do projeto
-python -m http.server 8080
-# Acesse: http://localhost:8080
+python -m http.server 3000
+# Acesse: http://localhost:3000
 ```
 
 #### App Mobile

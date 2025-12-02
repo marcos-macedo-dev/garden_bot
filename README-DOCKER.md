@@ -40,7 +40,7 @@ docker run -d \
 
 ## 🌐 Acessar a Aplicação
 
-- **Interface Web**: http://localhost:8080
+- **Interface Web**: http://localhost:3000
 - **API**: http://localhost:4000
 
 ## 🔧 Configuração
@@ -180,7 +180,7 @@ docker-compose logs api
 1. Clone o repositório
 2. Conecte o Arduino
 3. Execute `docker-compose up -d`
-4. Acesse http://localhost:8080
+4. Acesse http://localhost:3000
 
 Pronto! 🎉
 
