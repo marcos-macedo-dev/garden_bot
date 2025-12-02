@@ -1,68 +1,74 @@
-#include <DHT.h>  // Biblioteca para DHT11
+#include <DHT.h> 
 
-#define HIGROMETRO A0     // Pino do sensor de umidade do solo
-#define DHTPIN 5          // Pino do DHT11
-#define DHTTYPE DHT11     // Tipo do sensor
-#define RELE 7            // Pino do relé
+#define HIGROMETRO A0 
+#define DHTPIN 5      
+#define DHTTYPE DHT22 
+#define RELE 7        
 
-DHT dht(DHTPIN, DHTTYPE); // Inicializa o DHT
+DHT dht(DHTPIN, DHTTYPE);
 
-// Variáveis para armazenar os valores anteriores
+// --- VARIÁVEIS DE ESTADO ---
 int umidadeSoloAnt = -1;
-float umidadeArAnt = -1.0;
 float temperaturaAnt = -1.0;
 
-void setup() {
-  Serial.begin(115200);
-  dht.begin();            // Inicia o DHT11
-  pinMode(RELE, OUTPUT);  // Configura o relé como saída
-  digitalWrite(RELE, HIGH); // Relé desligado inicialmente (ajuste LOW/HIGH conforme módulo)
+void setup()
+{
+  Serial.begin(9600);
+  dht.begin();              
+  pinMode(RELE, OUTPUT);    
+  digitalWrite(RELE, HIGH); // Começa desligado
 }
 
-void loop() {
-  // Leitura do sensor de umidade do solo
-  int leitura = analogRead(HIGROMETRO); // Valor de 0 a 1023
-  int umidadePercentual = map(leitura, 1023, 300, 0, 100); // 1023 = seco, 300 = muito úmido
-  umidadePercentual = constrain(umidadePercentual, 0, 100);
-
-  // Leitura do DHT11
-  float umidadeAr = dht.readHumidity();
-  float temperatura = dht.readTemperature();
-
-  // Verifica se os valores mudaram e exibe apenas se houver diferença
-  if (umidadePercentual != umidadeSoloAnt) {
-    Serial.print("Umidade do solo: ");
-    Serial.print(umidadePercentual);
-    Serial.println("%");
-    umidadeSoloAnt = umidadePercentual;
-  }
-
-  if (!isnan(umidadeAr) && !isnan(temperatura) && (umidadeAr != umidadeArAnt || temperatura != temperaturaAnt)) {
-    Serial.print("Umidade do ar: ");
-    Serial.print(umidadeAr);
-    Serial.println("%");
-    Serial.print("Temperatura: ");
-    Serial.print(temperatura);
-    Serial.println("°C");
-    umidadeArAnt = umidadeAr;
-    temperaturaAnt = temperatura;
-  } else if (isnan(umidadeAr) || isnan(temperatura)) {
-    Serial.println("Erro ao ler o DHT11!");
-  }
-
-  // Check for incoming serial commands
-  if (Serial.available() > 0) {
+void loop()
+{
+  // --- LÓGICA DE COMANDOS SERIAIS (MAIOR PRIORIDADE) ---
+  if (Serial.available() > 0)
+  {
     String command = Serial.readStringUntil('\n');
-    command.trim(); // Remove any whitespace
+    command.trim();
 
-    if (command == "RELAY_ON") {
-      digitalWrite(RELE, LOW); // Turn relay ON (LOW for active-low)
-      Serial.println("Relay ON");
-    } else if (command == "RELAY_OFF") {
-      digitalWrite(RELE, HIGH); // Turn relay OFF (HIGH for active-low)
-      Serial.println("Relay OFF");
+    if (command == "RELAY_ON")
+    {
+      digitalWrite(RELE, LOW);
+      Serial.println("Bomba LIGADA (Manual)");
+    }
+    else if (command == "RELAY_OFF")
+    {
+      digitalWrite(RELE, HIGH);
+      Serial.println("Bomba DESLIGADA (Manual)");
     }
   }
 
-  delay(2000);  // Intervalo de 2 segundos entre leituras
+  // --- LEITURAS DOS SENSORES ---
+  int leitura = analogRead(HIGROMETRO);                    
+  int umidadePercentual = map(leitura, 1023, 300, 0, 100); 
+  umidadePercentual = constrain(umidadePercentual, 0, 100);
+  float temperatura = dht.readTemperature();
+
+  if (isnan(temperatura))
+  {
+    // Opcional: lidar com erro de leitura do sensor aqui
+  }
+  else
+  {
+    // Exibe somente quando mudar (sensor solo)
+    if (umidadePercentual != umidadeSoloAnt)
+    {
+      Serial.print("Umidade do solo: ");
+      Serial.print(umidadePercentual);
+      Serial.println("%");
+      umidadeSoloAnt = umidadePercentual;
+    }
+
+    // Exibe somente quando mudar (temperatura)
+    if (temperatura != temperaturaAnt)
+    {
+      Serial.print("Temperatura: ");
+      Serial.print(temperatura, 1); // Uma casa decimal
+      Serial.println("°C");
+      temperaturaAnt = temperatura;
+    }
+  }
+
+  delay(250); 
 }

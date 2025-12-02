@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  api:
+    build: ./api
+    container_name: garden-bot-api
+    ports:
+      - "4000:4000"
+    devices:
+      # Linux - USB Serial
+      - "/dev/ttyUSB0:/dev/ttyUSB0"
+      - "/dev/ttyUSB1:/dev/ttyUSB1"
+      - "/dev/ttyUSB2:/dev/ttyUSB2"
+      # Linux - ACM (Arduino Uno, Mega, etc)
+      - "/dev/ttyACM0:/dev/ttyACM0"
+      - "/dev/ttyACM1:/dev/ttyACM1"
+      # Windows via WSL2
+      - "/dev/ttyS3:/dev/ttyS3"
+      - "/dev/ttyS4:/dev/ttyS4"
+      - "/dev/ttyS5:/dev/ttyS5"
+    privileged: true
+    restart: unless-stopped
+    networks:
+      - garden-bot-network
+    environment:
+      - NODE_ENV=production
+      - CAMINHO_ARDUINO=${CAMINHO_ARDUINO:-/dev/ttyUSB0}
+
+  web:
+    image: nginx:alpine
+    container_name: garden-bot-web
+    ports:
+      - "8080:80"
+    volumes:
+      - ./index.html:/usr/share/nginx/html/index.html:ro
+    restart: unless-stopped
+    networks:
+      - garden-bot-network
+    depends_on:
+      - api
+
+networks:
+  garden-bot-network:
+    driver: bridge
